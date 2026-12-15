@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TravelCRM - Executive Agency & Admin Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+  <!-- ================= 1. LOGIN SCREEN ================= -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <h2>Travel<span>CRM</span></h2>
+      <p class="login-sub">Sign in with your Email & Password</p>
+      <form id="login-form">
+        <input type="email" id="login-email" placeholder="Email (Admin: admin@crm.com)" required />
+        <input type="password" id="login-pass" placeholder="Password (Admin: admin123)" required />
+        <button type="submit" class="btn-primary full-btn">Login to Portal</button>
+      </form>
+      <p id="login-error" class="error-msg"></p>
+    </div>
+  </div>
+
+  <!-- ================= 2. SUPER ADMIN PANEL ================= -->
+  <div id="admin-app" class="app-container" style="display: none;">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2>Admin<span>Panel</span></h2>
+        <small class="user-role-tag">Master Control</small>
+      </div>
+      <div class="nav-label">MANAGEMENT</div>
+      <nav>
+        <button class="nav-btn active">
+          <span class="nav-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </span>
+          <span class="nav-text">Agency Accounts</span>
+        </button>
+      </nav>
+      <button class="btn-logout" onclick="logoutUser()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        <span>Sign Out</span>
+      </button>
+    </aside>
+
+    <main class="main-content">
+      <h1>Agency Accounts Control (30-Day Subscription)</h1>
+      <div class="card">
+        <h3>Create New Tour & Travel Agency Account</h3>
+        <form id="create-agency-form" class="form-grid">
+          <input type="text" id="ag-name" placeholder="Travel Agency Name *" required />
+          <input type="email" id="ag-email" placeholder="Agency Login Email *" required />
+          <input type="text" id="ag-pass" placeholder="Set Password *" required />
+          <button type="submit" class="btn-primary">+ Create Account (30 Days)</button>
+        </form>
+      </div>
+
+      <div class="card table-wrapper">
+        <h3>Registered Agencies & Validity Control</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Agency Name</th>
+              <th>Email</th>
+              <th>Password</th>
+              <th>Created On</th>
+              <th>Expiry (30 Days)</th>
+              <th>Status</th>
+              <th>Admin Controls</th>
+            </tr>
+          </thead>
+          <tbody id="admin-agencies-table"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= 3. AGENCY USER INTERFACE ================= -->
+  <div id="agency-app" class="app-container" style="display: none;">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2 id="sidebar-agency-name">Agency<span>CRM</span></h2>
+        <small id="sidebar-expiry-badge" class="user-role-tag">30 Days Left</small>
+      </div>
+
+      <div class="nav-label">WORKSPACE MENU</div>
+      <nav>
+        <!-- 1. Collection -->
+        <button class="nav-btn active" onclick="switchAgencyTab('collection-tab', this)">
+          <span class="nav-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          </span>
+          <span class="nav-text">Collection</span>
+        </button>
+
+        <!-- 2. Hotels -->
+        <button class="nav-btn" onclick="switchAgencyTab('hotels-tab', this)">
+          <span class="nav-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9v.01"></path><path d="M9 12v.01"></path><path d="M9 15v.01"></path><path d="M9 18v.01"></path></svg>
+          </span>
+          <span class="nav-text">Hotels</span>
+        </button>
+
+        <!-- 3. Create Itinerary -->
+        <button class="nav-btn" onclick="switchAgencyTab('create-itin-tab', this)">
+          <span class="nav-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+          </span>
+          <span class="nav-text">Create Itinerary</span>
+        </button>
+
+        <!-- 4. Profile & Settings -->
+        <button class="nav-btn" onclick="switchAgencyTab('agency-settings-tab', this)">
+          <span class="nav-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </span>
+          <span class="nav-text">Profile & Settings</span>
+        </button>
+      </nav>
+
+      <button class="btn-logout" onclick="logoutUser()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        <span>Sign Out</span>
+      </button>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- ================= OPTION 1: COLLECTION ================= -->
+      <section id="collection-tab" class="tab-section active">
+        <div class="repo-header">
+          <div>
+            <h1>Collection</h1>
+            <p class="hint-text">Aapki saari banayi hui Itinerary PDFs ka safe archive.</p>
+          </div>
+          <button type="button" class="btn-primary" onclick="switchAgencyTab('create-itin-tab', document.querySelectorAll('#agency-app .nav-btn')[2])">+ Create New Itinerary</button>
+        </div>
+
+        <div class="card table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Client & Package Title</th>
+                <th>Duration / Tier</th>
+                <th>Created Date & Time</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="past-pdfs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= OPTION 2: HOTELS REPOSITORY ================= -->
+      <section id="hotels-tab" class="tab-section">
+        <div class="repo-header">
+          <div>
+            <h1>My Hotels</h1>
+            <p class="hint-text">Apne saare hotels yahan one-by-one add aur save karein.</p>
+          </div>
+          <button type="button" class="btn-emerald" onclick="openAddHotelForm()">+ Add Hotels</button>
+        </div>
+
+        <div id="add-hotel-panel" class="card hotel-builder-card" style="display: none;">
+          <div class="modal-top">
+            <h3>🏨 Add New Hotel Details</h3>
+            <button type="button" class="close-modal-btn" onclick="closeAddHotelForm()">✕</button>
+          </div>
+
+          <form id="hotel-save-form" class="form-stack">
+            <label>1. Hotel Name *</label>
+            <input type="text" id="h-name" placeholder="Enter Hotel Name (e.g., Hotel Snow Ocean)" required />
+
+            <label>2. Hotel Landmark / Location *</label>
+            <input type="text" id="h-landmark" placeholder="Enter Landmark (e.g., Near Dal Lake Gate No. 2, Srinagar)" required />
+
+            <label>3. Hotel Amenities (Select Available Facilities)</label>
+            <div class="amenities-grid" id="amenities-selector">
+              <button type="button" class="amen-btn" onclick="toggleAmenity(this, 'Daily Breakfast')">Daily Breakfast</button>
+              <button type="button" class="amen-btn" onclick="toggleAmenity(this, 'Free Wi-Fi')">Free Wi-Fi</button>
+              <button type="button" class="amen-btn" onclick="toggleAmenity(this, 'Daily Dinner')">Daily Dinner</button>
+              <button type="button" class="amen-btn" onclick="toggleAmenity(this, 'Welcome Drink')">Welcome Drink</button>
+              <button type="button" class="amen-btn" onclick="toggleAmenity(this, 'Mineral Water')">Mineral Water</button>
+              <button type="button" class="amen-btn" onclick="toggleAmenity(this, 'Bonfire Facility')">Bonfire Facility</button>
+              <button type="button" class="amen-btn" onclick="toggleAmenity(this, 'Tea/Coffee Maker')">Tea/Coffee Maker</button>
+              <button type="button" class="amen-btn" onclick="toggleAmenity(this, '24/7 Room Service')">24/7 Room Service</button>
+            </div>
+            <div class="inline-add" style="margin-top:6px;">
+              <input type="text" id="custom-amen-input" placeholder="Add other amenity (e.g., Heating, Parking)..." />
+              <button type="button" class="btn-secondary" onclick="addCustomAmenity()">+ Add</button>
+            </div>
+            <div id="chosen-amenities-box" class="selected-pills"></div>
+
+            <label>4. Hotel Star Category (Tap Stars to Rate)</label>
+            <div class="interactive-stars" id="interactive-stars">
+              <span class="rate-star active" data-val="1" onclick="setHotelStar(1)">★</span>
+              <span class="rate-star active" data-val="2" onclick="setHotelStar(2)">★</span>
+              <span class="rate-star active" data-val="3" onclick="setHotelStar(3)">★</span>
+              <span class="rate-star" data-val="4" onclick="setHotelStar(4)">★</span>
+              <span class="rate-star" data-val="5" onclick="setHotelStar(5)">★</span>
+              <small id="star-label-text" style="margin-left:10px;color:#475569;font-weight:600;">(3 Star Hotel)</small>
+            </div>
+
+            <label>5. Upload Hotel Four Photos (4 Photos)</label>
+            <div class="four-photo-grid">
+              <label class="photo-slot" id="slot-0">
+                <input type="file" accept="image/*" onchange="uploadSlotPhoto(event, 0)" style="display:none;" />
+                <span>+ Photo 1 (Cover)</span>
+              </label>
+              <label class="photo-slot" id="slot-1">
+                <input type="file" accept="image/*" onchange="uploadSlotPhoto(event, 1)" style="display:none;" />
+                <span>+ Photo 2</span>
+              </label>
+              <label class="photo-slot" id="slot-2">
+                <input type="file" accept="image/*" onchange="uploadSlotPhoto(event, 2)" style="display:none;" />
+                <span>+ Photo 3</span>
+              </label>
+              <label class="photo-slot" id="slot-3">
+                <input type="file" accept="image/*" onchange="uploadSlotPhoto(event, 3)" style="display:none;" />
+                <span>+ Photo 4</span>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn-emerald">Save Hotel in My Account</button>
+              <button type="button" class="btn-secondary" onclick="closeAddHotelForm()">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="saved-hotels-container" class="hotels-grid"></div>
+      </section>
+
+      <!-- ================= OPTION 3: CREATE ITINERARY (5-STEP WIZARD) ================= -->
+      <section id="create-itin-tab" class="tab-section">
+        <div class="repo-header">
+          <div>
+            <h1>Create Itinerary</h1>
+            <p class="hint-text">Har step complete karein aur <strong>Next</strong> dabate jayein.</p>
+          </div>
+          <button type="button" class="btn-emerald" onclick="exportItineraryPDF()">↓ Generate & Download PDF</button>
+        </div>
+
+        <div class="builder-split">
+          <!-- LEFT: 5-STEP WIZARD FORM -->
+          <div class="builder-controls">
+
+            <!-- Wizard Step Progress Header (5 Steps) -->
+            <div class="wizard-progress-card">
+              <div class="wizard-step-info">
+                <span id="wizard-step-badge" class="step-pill">STEP 1 OF 5</span>
+                <strong id="wizard-step-name">Guest & Package Details</strong>
+              </div>
+              <div class="wizard-bar-track">
+                <div id="wizard-bar-fill" class="wizard-bar-fill" style="width: 20%;"></div>
+              </div>
+            </div>
+
+            <!-- STEP 1: GUEST & PACKAGE DETAILS -->
+            <div id="itin-step-1" class="card wizard-pane active">
+              <h3>1. Guest & Package Details</h3>
+              <div class="form-grid">
+                <div>
+                  <label>Client Name *</label>
+                  <input type="text" id="it-client" placeholder="e.g., Rahul Sharma" oninput="renderItineraryPDF()" />
+                </div>
+                <div>
+                  <label>Phone / WhatsApp</label>
+                  <input type="tel" id="it-phone" placeholder="+91 9876543210" oninput="renderItineraryPDF()" />
+                </div>
+                <div>
+                  <label>Banner Tagline (Top Text)</label>
+                  <input type="text" id="it-tagline" value="Explore" oninput="renderItineraryPDF()" />
+                </div>
+                <div>
+                  <label>Package Title *</label>
+                  <input type="text" id="it-title" placeholder="e.g., MAGICAL KASHMIR" oninput="renderItineraryPDF()" />
+                </div>
+                <div>
+                  <label>Select Duration (Auto-Sets Days) *</label>
+                  <select id="it-duration-select" onchange="handleDurationChange()">
+                    <option value="1N / 2D" data-days="2">1N / 2D (2 Days)</option>
+                    <option value="2N / 3D" data-days="3">2N / 3D (3 Days)</option>
+                    <option value="3N / 4D" data-days="4">3N / 4D (4 Days)</option>
+                    <option value="4N / 5D" data-days="5" selected>4N / 5D (5 Days)</option>
+                    <option value="5N / 6D" data-days="6">5N / 6D (6 Days)</option>
+                    <option value="6N / 7D" data-days="7">6N / 7D (7 Days)</option>
+                    <option value="7N / 8D" data-days="8">7N / 8D (8 Days)</option>
+                    <option value="8N / 9D" data-days="9">8N / 9D (9 Days)</option>
+                    <option value="9N / 10D" data-days="10">9N / 10D (10 Days)</option>
+                    <option value="MANUAL">✏️ CUSTOM / MANUAL</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Package Tier (From Settings)</label>
+                  <select id="it-tier-select" onchange="renderItineraryPDF()"></select>
+                </div>
+                <div>
+                  <label>Service Region (From Settings)</label>
+                  <select id="it-region-select" onchange="renderItineraryPDF()"></select>
+                </div>
+                <div>
+                  <label>Travel Start Date (Auto-Dates Days)</label>
+                  <input type="date" id="it-date" onchange="handleStartDateChange()" />
+                </div>
+              </div>
+
+              <!-- Custom / Manual Duration Box -->
+              <div id="manual-duration-box" class="manual-dur-panel" style="display: none;">
+                <div class="form-grid">
+                  <div>
+                    <label>Custom Duration Label *</label>
+                    <input type="text" id="it-manual-label" placeholder="e.g., 10N / 11D or Weekend Trip" oninput="renderItineraryPDF()" />
+                  </div>
+                  <div>
+                    <label>Total Number of Days *</label>
+                    <input type="number" id="it-manual-days-count" value="3" min="1" max="30" oninput="applyManualDaysCount()" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="wizard-nav-footer end-only">
+                <button type="button" class="btn-emerald" onclick="goToItinStep(2)">Next: Package Overview →</button>
+              </div>
+            </div>
+
+            <!-- STEP 2: PACKAGE OVERVIEW + SELECT 4 COVER PHOTOS -->
+            <div id="itin-step-2" class="card wizard-pane">
+              <h3>2. Package Overview & Cover Photos</h3>
+              <label>Quick Select Saved Overview (Optional):</label>
+              <select id="it-overview-picker" onchange="applyOverviewTemplate(this.value)">
+                <option value="">-- Choose Saved Overview Template --</option>
+              </select>
+              <textarea id="it-overview-text" rows="3" placeholder="Write package introduction..." style="margin-top:10px;" oninput="renderItineraryPDF()"></textarea>
+
+              <div class="cover-picker-section">
+                <div class="cover-picker-top">
+                  <label style="margin:0;">Select PDF Cover Photos (Tick up to 4 from your 8 Gallery Photos):</label>
+                  <span id="cover-tick-counter" class="step-pill">0 / 4 Selected</span>
+                </div>
+                <p class="hint-text" style="margin-bottom:10px;">Jo photos aap tick karenge, wahi is PDF ke front page banner mein aayengi.</p>
+                <div id="it-cover-gallery-picker" class="eight-picker-grid"></div>
+              </div>
+
+              <div class="wizard-nav-footer">
+                <button type="button" class="btn-secondary" onclick="goToItinStep(1)">← Previous</button>
+                <button type="button" class="btn-emerald" onclick="goToItinStep(3)">Next: Day-Wise Plan →</button>
+              </div>
+            </div>
+
+            <!-- STEP 3: DAY-WISE PLAN (PER-DAY DROPDOWN AUTO-FILL + CALENDAR DATES) -->
+            <div id="itin-step-3" class="card wizard-pane">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                <h3 style="margin:0;">3. Day-Wise Plan</h3>
+                <span id="days-auto-badge" class="step-pill">5 Days Plan</span>
+              </div>
+              <p class="hint-text" style="margin-bottom:12px;">Har day ke upar diye gaye dropdown se saved template choose karein—wo turant us day mein bhar jayega.</p>
+
+              <div id="it-days-editor"></div>
+              <button type="button" class="btn-secondary" onclick="addBlankDay()">+ Add Extra Day</button>
+
+              <div class="wizard-nav-footer">
+                <button type="button" class="btn-secondary" onclick="goToItinStep(2)">← Previous</button>
+                <button type="button" class="btn-emerald" onclick="goToItinStep(4)">Next: Hotels & Transport →</button>
+              </div>
+            </div>
+
+            <!-- STEP 4: SELECT HOTELS + TRANSPORT WITH CAR LOGOS BELOW HOTELS -->
+            <div id="itin-step-4" class="card wizard-pane">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <h3 style="margin:0;">4. Select Hotels</h3>
+                <span id="hotels-selected-badge" class="step-pill">0 Selected</span>
+              </div>
+
+              <input type="text" id="it-hotel-search" placeholder="🔍 Search saved hotels by name or landmark..." oninput="renderItinHotelCards()" style="margin-bottom:14px;" />
+              <div id="it-hotels-visual-grid" class="visual-hotel-picker-grid"></div>
+
+              <!-- Transport Section Placed Below Hotels with Car Logos -->
+              <div class="transport-below-hotels">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <h3 style="margin:0;">Select Transport / Vehicle</h3>
+                  <span id="selected-cab-badge" class="step-pill">Innova Crysta</span>
+                </div>
+                <div id="it-transport-logo-grid" class="transport-cards-grid"></div>
+              </div>
+
+              <div class="wizard-nav-footer">
+                <button type="button" class="btn-secondary" onclick="goToItinStep(3)">← Previous</button>
+                <button type="button" class="btn-emerald" onclick="goToItinStep(5)">Next: Pricing & Night Breakup →</button>
+              </div>
+            </div>
+
+            <!-- STEP 5: PRICING, ROOM SUMMARY & NIGHT BREAKUP SCHEDULE (FINAL STEP) -->
+            <div id="itin-step-5" class="card wizard-pane">
+              <h3>5. Pricing & Room Summary</h3>
+              <div class="form-grid">
+                <div>
+                  <label>Total Adults</label>
+                  <input type="number" id="p-adults" value="2" min="0" oninput="recalculatePackagePricing()" />
+                </div>
+                <div>
+                  <label>Total Child</label>
+                  <input type="number" id="p-child" value="0" min="0" oninput="recalculatePackagePricing()" />
+                </div>
+                <div>
+                  <label>Total Pax (Auto)</label>
+                  <input type="text" id="p-total-pax" value="2" readonly class="readonly-pill" />
+                </div>
+                <div>
+                  <label>Per Adult Price (₹)</label>
+                  <input type="number" id="p-adult-rate" value="15000" min="0" placeholder="e.g., 19000" oninput="recalculatePackagePricing()" />
+                </div>
+                <div>
+                  <label>Per Child Price (₹)</label>
+                  <input type="number" id="p-child-rate" value="0" min="0" placeholder="e.g., 12000" oninput="recalculatePackagePricing()" />
+                </div>
+                <div>
+                  <label>No. of Rooms</label>
+                  <input type="number" id="p-rooms" value="1" min="0" oninput="recalculatePackagePricing()" />
+                </div>
+                <div>
+                  <label>No. Extra Bed</label>
+                  <input type="number" id="p-extrabed" value="0" min="0" oninput="recalculatePackagePricing()" />
+                </div>
+                <div>
+                  <label>Extra Bed Cost (₹ each)</label>
+                  <input type="number" id="p-extrabed-cost" value="0" min="0" placeholder="e.g., 2000" oninput="recalculatePackagePricing()" />
+                </div>
+                <div>
+                  <label>No. of CNB (Child No Bed)</label>
+                  <input type="number" id="p-cnb" value="0" min="0" oninput="recalculatePackagePricing()" />
+                </div>
+                <div>
+                  <label>CNB Cost (₹ each)</label>
+                  <input type="number" id="p-cnb-cost" value="0" min="0" placeholder="e.g., 1000" oninput="recalculatePackagePricing()" />
+                </div>
+                <div style="grid-column: 1 / -1;">
+                  <label>Room Type Selection (From Settings)</label>
+                  <select id="it-room-select" onchange="renderItineraryPDF()"></select>
+                </div>
+              </div>
+
+              <!-- Auto-Calculated Grand Total Box -->
+              <div class="calculated-total-banner">
+                <span>TOTAL PRICE (CALCULATED)</span>
+                <strong id="p-grand-total-display">₹30,000/-</strong>
+              </div>
+
+              <!-- Night Breakup Schedule Tab/Box at Bottom of Step 5 -->
+              <div class="night-breakup-bottom-box">
+                <div class="nb-box-header">
+                  <strong>🌙 Night Breakup Schedule</strong>
+                  <small>Destination-wise stay nights add karein</small>
+                </div>
+                <div id="night-breakup-list" class="saved-items-stack" style="margin-bottom:10px;"></div>
+                <button type="button" class="btn-secondary full-btn" onclick="addNightBreakupPoint()">+ Add Route Point</button>
+              </div>
+
+              <div class="wizard-nav-footer">
+                <button type="button" class="btn-secondary" onclick="goToItinStep(4)">← Previous</button>
+                <button type="button" class="btn-emerald" onclick="exportItineraryPDF()">↓ Generate & Download PDF</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT: LIVE A4 PDF PREVIEW -->
+          <div class="preview-panel">
+            <div class="preview-top-bar">
+              <span>LIVE A4 DOCUMENT PREVIEW</span>
+              <span>AUTO-SYNCED WITH SETTINGS</span>
+            </div>
+            <div id="live-pdf-sheet" class="pdf-a4-sheet"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= OPTION 4: PROFILE & SETTINGS (EXPANDABLE ACCORDION CARDS) ================= -->
+      <section id="agency-settings-tab" class="tab-section">
+        <div class="repo-header">
+          <div>
+            <h1>Brand Studio & Master Settings</h1>
+            <p class="hint-text">Kisi bhi section par click karke neeche expand karein aur apni settings manage karein.</p>
+          </div>
+          <span class="sub-pill-badge" id="prof-ag-expiry-pill">30 Days Remaining</span>
+        </div>
+
+        <div class="accordion-stack">
+
+          <!-- ACCORDION 1: COMPANY LOGO & COVER HERO GALLERY (MAX 8 PHOTOS) -->
+          <div class="acc-card open">
+            <button type="button" class="acc-header" onclick="toggleAccordion(this)">
+              <div class="acc-title-wrap">
+                <span class="acc-num">1</span>
+                <div>
+                  <strong>Company Logo & PDF Cover Gallery (Max 8 Photos)</strong>
+                  <small>Front heading banner logo aur 8 cover gallery images upload karein</small>
+                </div>
+              </div>
+              <span class="acc-chevron">▾</span>
+            </button>
+            <div class="acc-body">
+              <label>Company Logo (Transparent PNG Recommended):</label>
+              <div class="logo-studio-box">
+                <div id="studio-logo-preview" class="logo-checker-area">
+                  <span>No Logo Uploaded</span>
+                </div>
+                <div class="logo-btn-col">
+                  <label class="btn-primary" style="display:inline-block;text-align:center;cursor:pointer;">
+                    <input type="file" accept="image/*" onchange="uploadAgencyLogo(event)" style="display:none;" />
+                    Upload Logo
+                  </label>
+                  <button type="button" id="btn-del-logo" class="btn-sm btn-del" style="display:none;" onclick="deleteAgencyLogo()">× Delete Logo</button>
+                </div>
+              </div>
+
+              <label style="margin-top:18px;">Cover Header Gallery (Max 8 Photos — Itinerary banate waqt inme se 4 tick kar sakte hain):</label>
+              <div class="eight-photo-grid" id="settings-eight-cover-grid"></div>
+            </div>
+          </div>
+
+          <!-- ACCORDION 2: AGENCY CONTACT INFO & PDF THEME COLORS -->
+          <div class="acc-card">
+            <button type="button" class="acc-header" onclick="toggleAccordion(this)">
+              <div class="acc-title-wrap">
+                <span class="acc-num">2</span>
+                <div>
+                  <strong>Agency Contact Info & PDF Theme Colors</strong>
+                  <small>Agency name, phone, website, address aur banner colors</small>
+                </div>
+              </div>
+              <span class="acc-chevron">▾</span>
+            </button>
+            <div class="acc-body">
+              <div class="form-grid">
+                <div>
+                  <label>Company / Agency Name *</label>
+                  <input type="text" id="set-company-name" placeholder="e.g., Top Trip Holidays" oninput="saveAgencyCoreSettings()" />
+                </div>
+                <div>
+                  <label>Contact Phone Number</label>
+                  <input type="tel" id="set-company-phone" placeholder="+91 9876543210" oninput="saveAgencyCoreSettings()" />
+                </div>
+                <div>
+                  <label>Website URL</label>
+                  <input type="text" id="set-company-web" placeholder="www.youragency.com" oninput="saveAgencyCoreSettings()" />
+                </div>
+                <div>
+                  <label>Office / Base Address</label>
+                  <input type="text" id="set-company-addr" placeholder="Srinagar, Jammu & Kashmir" oninput="saveAgencyCoreSettings()" />
+                </div>
+                <div>
+                  <label>Header Banner Color</label>
+                  <input type="color" id="set-primary-color" value="#0f4c3a" style="height:44px;padding:4px;" onchange="saveAgencyCoreSettings()" />
+                </div>
+                <div>
+                  <label>Accent Highlight Color</label>
+                  <input type="color" id="set-accent-color" value="#f59e0b" style="height:44px;padding:4px;" onchange="saveAgencyCoreSettings()" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACCORDION 3: DAY PLAN TEMPLATES -->
+          <div class="acc-card">
+            <button type="button" class="acc-header" onclick="toggleAccordion(this)">
+              <div class="acc-title-wrap">
+                <span class="acc-num">3</span>
+                <div>
+                  <strong>Day Plan Templates</strong>
+                  <small>Rozana ke common sightseeing plans aur distance/duration templates</small>
+                </div>
+              </div>
+              <span class="acc-chevron">▾</span>
+            </button>
+            <div class="acc-body">
+              <div class="form-stack">
+                <input type="text" id="tpl-day-title" placeholder="Title (e.g., Arrival & Dal Lake Shikara Ride)" />
+                <div class="form-grid">
+                  <input type="text" id="tpl-day-dist" placeholder="Distance (e.g., 15 KM)" />
+                  <input type="text" id="tpl-day-time" placeholder="Duration (e.g., 4 Hours)" />
+                </div>
+                <textarea id="tpl-day-desc" rows="2" placeholder="Detailed day description..."></textarea>
+                <button type="button" class="btn-emerald" onclick="addDayTemplate()">+ Save Day Template</button>
+              </div>
+              <div id="saved-day-templates-list" class="saved-items-stack"></div>
+            </div>
+          </div>
+
+          <!-- ACCORDION 4: SAVED PACKAGE OVERVIEWS -->
+          <div class="acc-card">
+            <button type="button" class="acc-header" onclick="toggleAccordion(this)">
+              <div class="acc-title-wrap">
+                <span class="acc-num">4</span>
+                <div>
+                  <strong>Saved Package Overviews</strong>
+                  <small>Honeymoon, Family ya Group tours ke intro paragraphs</small>
+                </div>
+              </div>
+              <span class="acc-chevron">▾</span>
+            </button>
+            <div class="acc-body">
+              <div class="form-stack">
+                <input type="text" id="tpl-ov-title" placeholder="Title (e.g., Kashmir Paradise Welcome)" />
+                <textarea id="tpl-ov-text" rows="2" placeholder="Write overview paragraph..."></textarea>
+                <button type="button" class="btn-primary" onclick="addOverviewTemplate()">+ Save Overview</button>
+              </div>
+              <div id="saved-overviews-list" class="saved-items-stack"></div>
+            </div>
+          </div>
+
+          <!-- ACCORDION 5: CATEGORIES, REGIONS, ROOMS & TRANSPORT -->
+          <div class="acc-card">
+            <button type="button" class="acc-header" onclick="toggleAccordion(this)">
+              <div class="acc-title-wrap">
+                <span class="acc-num">5</span>
+                <div>
+                  <strong>Categories, Regions, Rooms & Transport</strong>
+                  <small>Package tiers, service destinations, room types aur cabs list</small>
+                </div>
+              </div>
+              <span class="acc-chevron">▾</span>
+            </button>
+            <div class="acc-body">
+              <label>Package Tiers / Categories (e.g., Silver, Gold, Platinum):</label>
+              <div class="inline-add">
+                <input type="text" id="inp-tier" placeholder="Add tier..." />
+                <button type="button" class="btn-primary" onclick="addChipItem('tiers', 'inp-tier')">+</button>
+              </div>
+              <div id="list-tiers" class="chip-container"></div>
+
+              <label>Service Regions (e.g., Srinagar, Gulmarg, Pahalgam):</label>
+              <div class="inline-add">
+                <input type="text" id="inp-region" placeholder="Add region..." />
+                <button type="button" class="btn-primary" onclick="addChipItem('regions', 'inp-region')">+</button>
+              </div>
+              <div id="list-regions" class="chip-container"></div>
+
+              <label>Master Room Types (e.g., Deluxe Room, Suite):</label>
+              <div class="inline-add">
+                <input type="text" id="inp-room" placeholder="Add room type..." />
+                <button type="button" class="btn-primary" onclick="addChipItem('rooms', 'inp-room')">+</button>
+              </div>
+              <div id="list-rooms" class="chip-container"></div>
+
+              <label>Cab / Transport Options:</label>
+              <div class="inline-add">
+                <input type="text" id="inp-cab" placeholder="e.g., Innova Crysta, Urbania 17 Seater, Fortuner" />
+                <button type="button" class="btn-primary" onclick="addChipItem('cabs', 'inp-cab')">+</button>
+              </div>
+              <div id="list-cabs" class="chip-container"></div>
+            </div>
+          </div>
+
+          <!-- ACCORDION 6: MASTER TERMS & CANCELLATION POLICY -->
+          <div class="acc-card">
+            <button type="button" class="acc-header" onclick="toggleAccordion(this)">
+              <div class="acc-title-wrap">
+                <span class="acc-num">6</span>
+                <div>
+                  <strong>Master Terms & Cancellation Policy</strong>
+                  <small>Booking terms aur refund policy rules</small>
+                </div>
+              </div>
+              <span class="acc-chevron">▾</span>
+            </button>
+            <div class="acc-body">
+              <label>Add Term / Condition (e.g., 50% advance required for booking):</label>
+              <div class="inline-add">
+                <input type="text" id="inp-term" placeholder="Type term & condition..." />
+                <button type="button" class="btn-primary" onclick="addListRowItem('terms', 'inp-term')">+</button>
+              </div>
+              <div id="list-terms" class="saved-items-stack"></div>
+
+              <label style="margin-top:16px;">Add Cancellation Policy Rule:</label>
+              <div class="inline-add">
+                <input type="text" id="inp-cancel" placeholder="e.g., Cancellation within 7 days: No refund" />
+                <button type="button" class="btn-primary" onclick="addListRowItem('cancellations', 'inp-cancel')">+</button>
+              </div>
+              <div id="list-cancellations" class="saved-items-stack"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
